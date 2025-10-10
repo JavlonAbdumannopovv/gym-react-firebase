@@ -1,5 +1,16 @@
-import { Separator } from "@/components/ui/separator";
-import { Input } from "@/components/ui/input";
+import { auth } from "@/firebase";
+import { registerSchema } from "@/lib/validation";
+import { useAuthState } from "@/stores/auth.store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { RiAlertLine } from "react-icons/ri";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import FillLoading from "../shared/fill-loading";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Button } from "../ui/button";
 import {
   Form,
   FormControl,
@@ -8,39 +19,26 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-import { useAuthState } from "@/stores/auth.store";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import z from "zod";
-import { AuthRegisterSchema } from "@/lib/validations/auth.validation";
-import { Button } from "../ui/button";
-import { useState } from "react";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/firebase";
-import { useNavigate } from "react-router-dom";
-import { Alert, AlertTitle } from "../ui/alert";
-import { AlertCircleIcon } from "lucide-react";
-import FillLoading from "../shared/fill-loading";
+import { Input } from "../ui/input";
+import { Separator } from "../ui/separator";
 
 const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
   const { setAuth } = useAuthState();
   const navigate = useNavigate();
 
-  const form = useForm<z.infer<typeof AuthRegisterSchema>>({
-    resolver: zodResolver(AuthRegisterSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+  const form = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { email: "", passowrd: "" },
   });
 
-  const onSubmit = async (values: z.infer<typeof AuthRegisterSchema>) => {
-    const { email, password } = values;
+  const onSubmit = async (values: z.infer<typeof registerSchema>) => {
+    const { email, passowrd } = values;
     setIsLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      await createUserWithEmailAndPassword(auth, email, passowrd);
       navigate("/");
     } catch (error) {
       const result = error as Error;
@@ -51,37 +49,34 @@ const Register = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {isLoading && <FillLoading />}
-      <div>
-        <p className="text-2xl font-bold">Register</p>
-        <p className="text-muted-foreground">
-          Already have account?{" "}
-          <span
-            className="text-blue-500 cursor-pointer hover:underline"
-            onClick={() => setAuth("login")}
-          >
-            Sign in
-          </span>
-        </p>
-      </div>
-      <Separator />
-
+      <h2 className="text-xl font-bold">Register</h2>
+      <p className="text-muted-foreground">
+        Already have an account?{" "}
+        <span
+          className="text-blue-500 cursor-pointer hover:underline"
+          onClick={() => setAuth("login")}
+        >
+          Sign in
+        </span>
+      </p>
+      <Separator className="my-3" />
       {error && (
         <Alert variant="destructive">
-          <AlertCircleIcon />
-          <AlertTitle>{error}</AlertTitle>
+          <RiAlertLine className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
           <FormField
             control={form.control}
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FormLabel>Email address</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="example@gmail.com"
@@ -96,15 +91,15 @@ const Register = () => {
           <div className="grid grid-cols-2 gap-2">
             <FormField
               control={form.control}
-              name="password"
+              name="passowrd"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="********"
-                      disabled={isLoading}
+                      placeholder="*****"
                       type="password"
+                      disabled={isLoading}
                       {...field}
                     />
                   </FormControl>
@@ -120,9 +115,9 @@ const Register = () => {
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="********"
-                      disabled={isLoading}
+                      placeholder="*****"
                       type="password"
+                      disabled={isLoading}
                       {...field}
                     />
                   </FormControl>
@@ -131,9 +126,15 @@ const Register = () => {
               )}
             />
           </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            Submit
-          </Button>
+          <div>
+            <Button
+              type="submit"
+              className="h-12 w-full mt-2"
+              disabled={isLoading}
+            >
+              Submit
+            </Button>
+          </div>
         </form>
       </Form>
     </div>
