@@ -2,10 +2,24 @@ import men from "@/assets/men.png";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { featuredItems, programs } from "@/constants";
+import { auth } from "@/firebase";
+import { useUserState } from "@/stores/user.store";
+import { signOut } from "firebase/auth";
+import { CgGym } from "react-icons/cg";
+import { CiLogout } from "react-icons/ci";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 const Home = () => {
+  const { user, setUser } = useUserState();
+  const navigate = useNavigate();
+
+  const onLogout = () => {
+    signOut(auth);
+    setUser(null);
+    navigate("/auth");
+  };
+
   return (
     <>
       <div className="w-full h-screen flex items-center">
@@ -15,11 +29,31 @@ const Home = () => {
             A huge selection of health and fitness content, healthy recipes and
             transformation stories to help you get fit and stay fit!
           </p>
-          <Link to={"/auth"}>
-            <Button className="w-fit mt-6 font-bold h-12" size={"lg"}>
-              Join club now
-            </Button>
-          </Link>
+          {user ? (
+            <div className="flex gap-4">
+              <Button
+                className="w-fit mt-6 font-bold h-12"
+                size={"lg"}
+                onClick={() => navigate("/dashboard")}
+              >
+                <CgGym className="mr-2" /> Go Gym
+              </Button>
+              <Button
+                className="w-fit mt-6 font-bold h-12"
+                size={"lg"}
+                variant={"destructive"}
+                onClick={onLogout}
+              >
+                <CiLogout className="mr-2" /> Logout
+              </Button>
+            </div>
+          ) : (
+            <Link to={"/auth"}>
+              <Button className="w-fit mt-6 font-bold h-12" size={"lg"}>
+                Join club now
+              </Button>
+            </Link>
+          )}
 
           <div className="mt-24">
             <p className="text-muted-foreground">AS FEATURED IN</p>
